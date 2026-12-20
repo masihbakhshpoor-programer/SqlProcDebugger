@@ -1,0 +1,16 @@
+# Built executable (publish it as a GitHub Release asset instead)
+*.exe
+*.pdb
+
+# Runtime data — never commit logs, reports or local settings
+Logs/
+Reports/
+connection.settings
+*.log
+*.jsonl
+
+# Build / editor noise
+bin/
+obj/
+.vs/
+*.user

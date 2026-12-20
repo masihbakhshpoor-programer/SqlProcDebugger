@@ -5,7 +5,9 @@ procedures. It shows exactly which procedure an error comes from, opens that
 procedure's code at the exact error line, and traces the whole call chain —
 without installing anything and without any third-party dependency.
 
-The user interface is in Persian (Farsi). The code is plain C# / WinForms
+The user interface is bilingual — Persian (Farsi) and English — switchable
+any time with the language button in the top bar; the choice is remembered
+next to the exe (`language.settings`). The code is plain C# / WinForms
 targeting .NET Framework, so it runs on any modern Windows as a single `.exe`.
 
 ![Platform](https://img.shields.io/badge/platform-Windows-blue)
@@ -132,7 +134,8 @@ ships with Windows and produces `SqlProcDebugger.exe`.
 ```
 src/
   Program.cs        Entry point, logging, settings, DPAPI password storage
-  MainForm.cs       WinForms user interface (Persian)
+  MainForm.cs       WinForms user interface (Persian / English)
+  Lang.cs           UI language table (Persian -> English) + switching
   MainForm.Logic.cs Connection, execution, tracing, search, tables analysis
   ExecParser.cs     EXEC statement parser + table extractor
 build.bat           One-click build with Windows' built-in csc.exe

@@ -14,7 +14,7 @@ exit /b 1
 
 :build
 echo Building with %CSC% ...
-"%CSC%" /nologo /codepage:65001 /target:winexe /platform:anycpu /out:"%~dp0SqlProcDebugger.exe" /reference:System.dll /reference:System.Core.dll /reference:System.Data.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Xml.dll /reference:System.Xml.Linq.dll "%~dp0src\Program.cs" "%~dp0src\MainForm.cs" "%~dp0src\MainForm.Logic.cs" "%~dp0src\ExecParser.cs"
+"%CSC%" /nologo /codepage:65001 /target:winexe /platform:anycpu /out:"%~dp0SqlProcDebugger.exe" /reference:System.dll /reference:System.Core.dll /reference:System.Data.dll /reference:System.Drawing.dll /reference:System.Windows.Forms.dll /reference:System.Xml.dll /reference:System.Xml.Linq.dll "%~dp0src\Program.cs" "%~dp0src\MainForm.cs" "%~dp0src\MainForm.Logic.cs" "%~dp0src\ExecParser.cs" "%~dp0src\Lang.cs"
 if errorlevel 1 goto :failed
 echo.
 echo SUCCESS: SqlProcDebugger.exe was built next to this file.

@@ -17,6 +17,7 @@ namespace SqlProcDebugger
         [STAThread]
         private static void Main()
         {
+            Lang.Load();
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             AppLog.Init();
@@ -24,30 +25,30 @@ namespace SqlProcDebugger
             // برنامه نباید بی‌صدا بمیرد.
             Application.ThreadException += delegate(object sender, System.Threading.ThreadExceptionEventArgs e)
             {
-                AppLog.Write("ERROR", "Crash", "خطای پیش‌بینی‌نشده در رابط کاربری: " + e.Exception, null);
-                MessageBox.Show("خطای پیش‌بینی‌نشده:\r\n\r\n" + e.Exception.Message +
-                    "\r\n\r\nجزئیات کامل در پوشه Logs کنار برنامه ثبت شد.",
+                AppLog.Write("ERROR", "Crash", Lang.T("خطای پیش‌بینی‌نشده در رابط کاربری: ") + e.Exception, null);
+                MessageBox.Show(Lang.T("خطای پیش‌بینی‌نشده:\r\n\r\n") + e.Exception.Message +
+                    Lang.T("\r\n\r\nجزئیات کامل در پوشه Logs کنار برنامه ثبت شد."),
                     "SqlProcDebugger", MessageBoxButtons.OK, MessageBoxIcon.Error);
             };
             AppDomain.CurrentDomain.UnhandledException += delegate(object sender, UnhandledExceptionEventArgs e)
             {
-                AppLog.Write("ERROR", "Crash", "خطای پیش‌بینی‌نشده: " + e.ExceptionObject, null);
+                AppLog.Write("ERROR", "Crash", Lang.T("خطای پیش‌بینی‌نشده: ") + e.ExceptionObject, null);
             };
-            AppLog.Write("INFO", "App", "برنامه شروع شد. نسخه 2.0 | " + Environment.OSVersion + " | کاربر ویندوز: " + Environment.UserName, null);
+            AppLog.Write("INFO", "App", Lang.T("برنامه شروع شد. نسخه 2.1 | ") + Environment.OSVersion + Lang.T(" | کاربر ویندوز: ") + Environment.UserName, null);
             try
             {
                 MainForm form = new MainForm();
-                AppLog.Write("INFO", "App", "پنجره اصلی ساخته شد؛ در حال نمایش...", null);
+                AppLog.Write("INFO", "App", Lang.T("پنجره اصلی ساخته شد؛ در حال نمایش..."), null);
                 Application.Run(form);
             }
             catch (Exception ex)
             {
-                AppLog.Write("ERROR", "Crash", "ساختن/نمایش پنجره اصلی نشد: " + ex, null);
-                MessageBox.Show("پنجره برنامه باز نشد:\r\n\r\n" + ex.Message +
-                    "\r\n\r\nجزئیات کامل در پوشه Logs کنار برنامه ثبت شد؛ همان فایل لاگ را بفرست.",
+                AppLog.Write("ERROR", "Crash", Lang.T("ساختن/نمایش پنجره اصلی نشد: ") + ex, null);
+                MessageBox.Show(Lang.T("پنجره برنامه باز نشد:\r\n\r\n") + ex.Message +
+                    Lang.T("\r\n\r\nجزئیات کامل در پوشه Logs کنار برنامه ثبت شد؛ همان فایل لاگ را بفرست."),
                     "SqlProcDebugger", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
-            AppLog.Write("INFO", "App", "برنامه بسته شد.", null);
+            AppLog.Write("INFO", "App", Lang.T("برنامه بسته شد."), null);
         }
     }
 
@@ -190,7 +191,7 @@ namespace SqlProcDebugger
                     else if (k == "PasswordDpapi") { try { s.Password = Dpapi.Unprotect(v.Trim()); } catch { s.Password = ""; } }
                 }
             }
-            catch (Exception ex) { AppLog.Warn("Settings", "خواندن تنظیمات ذخیره‌شده نشد: " + ex.Message); }
+            catch (Exception ex) { AppLog.Warn("Settings", Lang.T("خواندن تنظیمات ذخیره‌شده نشد: ") + ex.Message); }
             return s;
         }
 

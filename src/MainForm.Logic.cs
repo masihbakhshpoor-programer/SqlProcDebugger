@@ -78,14 +78,14 @@ namespace SqlProcDebugger
             {
                 ConnSettings s = ReadSettingsFromUi();
                 s.Save();
-                AppLog.Info("Settings", "تنظیمات اتصال ذخیره شد: " + s.Describe() +
-                    (s.Remember ? " (پسورد با DPAPI رمزنگاری شد)" : " (پسورد ذخیره نشد)"));
-                SetStatus("تنظیمات اتصال ذخیره شد.");
+                AppLog.Info("Settings", Lang.T("تنظیمات اتصال ذخیره شد: ") + s.Describe() +
+                    (s.Remember ? Lang.T(" (پسورد با DPAPI رمزنگاری شد)") : Lang.T(" (پسورد ذخیره نشد)")));
+                SetStatus(Lang.T("تنظیمات اتصال ذخیره شد."));
             }
             catch (Exception ex)
             {
-                AppLog.Error("Settings", "ذخیره تنظیمات نشد: " + ex.Message);
-                MessageBox.Show("ذخیره تنظیمات نشد:\r\n" + ex.Message, "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppLog.Error("Settings", Lang.T("ذخیره تنظیمات نشد: ") + ex.Message);
+                MessageBox.Show(Lang.T("ذخیره تنظیمات نشد:\r\n") + ex.Message, Lang.T("خطا"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -101,8 +101,8 @@ namespace SqlProcDebugger
         {
             ConnSettings s = ReadSettingsFromUi();
             btnTest.Enabled = false;
-            SetStatus("در حال اتصال به " + s.Server + " ...");
-            AppLog.Info("Connect", "تست اتصال: " + s.Describe());
+            SetStatus(Lang.T("در حال اتصال به ") + s.Server + " ...");
+            AppLog.Info("Connect", Lang.T("تست اتصال: ") + s.Describe());
             try
             {
                 string info = await Task.Run(delegate
@@ -113,27 +113,27 @@ namespace SqlProcDebugger
                     using (SqlDataReader r = cmd.ExecuteReader())
                     {
                         r.Read();
-                        return "سرور: " + r.GetString(0) + " | دیتابیس: " + r.GetString(1) +
-                               " | لاگین: " + r.GetString(2) + " | SPID: " + r.GetValue(3) +
+                        return Lang.T("سرور: ") + r.GetString(0) + Lang.T(" | دیتابیس: ") + r.GetString(1) +
+                               Lang.T(" | لاگین: ") + r.GetString(2) + " | SPID: " + r.GetValue(3) +
                                Environment.NewLine + r.GetString(4).Replace("\n", " ").Replace("\r", "");
                     }
                 });
-                lblConnStatus.Text = "متصل شد ✔";
+                lblConnStatus.Text = Lang.T("متصل شد ✔");
                 lblConnStatus.ForeColor = Color.FromArgb(134, 239, 172);
-                AppLog.Info("Connect", "اتصال موفق. " + info);
-                SetStatus("اتصال موفق بود. در حال بارگذاری لیست دیتابیس‌ها و پروسیجرها...");
+                AppLog.Info("Connect", Lang.T("اتصال موفق. ") + info);
+                SetStatus(Lang.T("اتصال موفق بود. در حال بارگذاری لیست دیتابیس‌ها و پروسیجرها..."));
                 await LoadDatabasesAsync(s);
                 await RefreshProcsAsync(s);
             }
             catch (Exception ex)
             {
-                lblConnStatus.Text = "اتصال ناموفق ✖";
+                lblConnStatus.Text = Lang.T("اتصال ناموفق ✖");
                 lblConnStatus.ForeColor = Color.FromArgb(252, 165, 165);
-                AppLog.Error("Connect", "اتصال ناموفق: " + DescribeException(ex));
-                SetStatus("اتصال ناموفق بود؛ جزئیات در تب لاگ است.");
-                MessageBox.Show("اتصال برقرار نشد:\r\n\r\n" + DescribeException(ex) +
-                    "\r\n\r\nاگر سرور داخل شبکه داخلی است، مطمئن شو VPN/شبکه وصل است و پورت " + s.Port + " باز است.",
-                    "خطای اتصال", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppLog.Error("Connect", Lang.T("اتصال ناموفق: ") + DescribeException(ex));
+                SetStatus(Lang.T("اتصال ناموفق بود؛ جزئیات در تب لاگ است."));
+                MessageBox.Show(Lang.T("اتصال برقرار نشد:\r\n\r\n") + DescribeException(ex) +
+                    Lang.T("\r\n\r\nاگر سرور داخل شبکه داخلی است، مطمئن شو VPN/شبکه وصل است و پورت ") + s.Port + Lang.T(" باز است."),
+                    Lang.T("خطای اتصال"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { btnTest.Enabled = true; }
         }
@@ -156,9 +156,9 @@ namespace SqlProcDebugger
                 cmbDb.Items.Clear();
                 foreach (string d in dbs) cmbDb.Items.Add(d);
                 cmbDb.Text = current;
-                AppLog.Info("Connect", dbs.Count + " دیتابیس روی سرور دیده شد.");
+                AppLog.Info("Connect", dbs.Count + Lang.T(" دیتابیس روی سرور دیده شد."));
             }
-            catch (Exception ex) { AppLog.Warn("Connect", "لیست دیتابیس‌ها خوانده نشد: " + ex.Message); }
+            catch (Exception ex) { AppLog.Warn("Connect", Lang.T("لیست دیتابیس‌ها خوانده نشد: ") + ex.Message); }
         }
 
         private async void RefreshProcsClicked()
@@ -184,14 +184,14 @@ namespace SqlProcDebugger
                 });
                 _allProcs.Clear(); _allProcs.AddRange(procs);
                 FilterProcList();
-                AppLog.Info("Browse", procs.Count + " پروسیجر در دیتابیس " + s.Database + " پیدا شد.");
-                SetStatus(procs.Count + " پروسیجر بارگذاری شد. روی پروسیجر موردنظر دابل‌کلیک کن.");
+                AppLog.Info("Browse", procs.Count + Lang.T(" پروسیجر در دیتابیس ") + s.Database + Lang.T(" پیدا شد."));
+                SetStatus(procs.Count + Lang.T(" پروسیجر بارگذاری شد. روی پروسیجر موردنظر دابل‌کلیک کن."));
             }
             catch (Exception ex)
             {
-                AppLog.Error("Browse", "خواندن لیست پروسیجرها نشد: " + DescribeException(ex));
-                MessageBox.Show("لیست پروسیجرها خوانده نشد:\r\n" + DescribeException(ex),
-                    "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppLog.Error("Browse", Lang.T("خواندن لیست پروسیجرها نشد: ") + DescribeException(ex));
+                MessageBox.Show(Lang.T("لیست پروسیجرها خوانده نشد:\r\n") + DescribeException(ex),
+                    Lang.T("خطا"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { btnRefreshProcs.Enabled = true; }
         }
@@ -209,8 +209,8 @@ namespace SqlProcDebugger
             }
             lstProcs.EndUpdate();
             lblProcCount.Text = _allProcs.Count == 0
-                ? "لیست خالی است؛ اول تست اتصال بزن."
-                : shown + " از " + _allProcs.Count + " پروسیجر نمایش داده می‌شود.";
+                ? Lang.T("لیست خالی است؛ اول تست اتصال بزن.")
+                : shown + Lang.T(" از ") + _allProcs.Count + Lang.T(" پروسیجر نمایش داده می‌شود.");
         }
 
         private void ProcSelected()
@@ -234,7 +234,7 @@ namespace SqlProcDebugger
         private async Task<bool> LoadProcDetailsAsync(string proc)
         {
             ConnSettings s = ReadSettingsFromUi();
-            SetStatus("در حال خواندن پارامترهای " + proc + " ...");
+            SetStatus(Lang.T("در حال خواندن پارامترهای ") + proc + " ...");
             try
             {
                 string qualified = proc;
@@ -247,7 +247,7 @@ namespace SqlProcDebugger
                 });
                 if (!string.Equals(qualified, proc, StringComparison.OrdinalIgnoreCase))
                 {
-                    AppLog.Info("Browse", "اسم کامل پروسیجر پیدا شد: " + proc + " -> " + qualified);
+                    AppLog.Info("Browse", Lang.T("اسم کامل پروسیجر پیدا شد: ") + proc + " -> " + qualified);
                     proc = qualified;
                     _selectedProc = qualified;
                     lblSelectedProc.Text = qualified;
@@ -255,8 +255,8 @@ namespace SqlProcDebugger
                 }
                 _params = pars;
                 FillParamGrid();
-                AppLog.Info("Browse", "پروسیجر " + proc + " با " + pars.Count + " پارامتر بارگذاری شد.");
-                SetStatus(proc + " آماده اجراست (" + pars.Count + " پارامتر). مقدارها را وارد کن و F5 بزن.");
+                AppLog.Info("Browse", Lang.T("پروسیجر ") + proc + Lang.T(" با ") + pars.Count + Lang.T(" پارامتر بارگذاری شد."));
+                SetStatus(proc + Lang.T(" آماده اجراست (") + pars.Count + Lang.T(" پارامتر). مقدارها را وارد کن و F5 بزن."));
                 // کد را هم بی‌سروصدا آماده کن تا تب کد خالی نباشد
                 string code = await Task.Run(delegate { return FetchDefinition(s, proc); });
                 if (!string.IsNullOrEmpty(code)) ShowCode(proc, code, 0, null);
@@ -264,9 +264,9 @@ namespace SqlProcDebugger
             }
             catch (Exception ex)
             {
-                AppLog.Error("Browse", "خواندن پارامترهای " + proc + " نشد: " + DescribeException(ex));
-                MessageBox.Show("پارامترهای پروسیجر خوانده نشد:\r\n" + DescribeException(ex),
-                    "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppLog.Error("Browse", Lang.T("خواندن پارامترهای ") + proc + Lang.T(" نشد: ") + DescribeException(ex));
+                MessageBox.Show(Lang.T("پارامترهای پروسیجر خوانده نشد:\r\n") + DescribeException(ex),
+                    Lang.T("خطا"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
         }
@@ -281,13 +281,13 @@ namespace SqlProcDebugger
             }
             catch (Exception ex)
             {
-                AppLog.Warn("ExecParse", "خواندن EXEC نشد: " + ex.Message);
-                MessageBox.Show(ex.Message, "EXEC خوانده نشد",
+                AppLog.Warn("ExecParse", Lang.T("خواندن EXEC نشد: ") + ex.Message);
+                MessageBox.Show(ex.Message, Lang.T("EXEC خوانده نشد"),
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-            AppLog.Info("ExecParse", "EXEC خوانده شد: " + parsed.Proc +
-                        " با " + parsed.Args.Count + " پارامتر.");
+            AppLog.Info("ExecParse", Lang.T("EXEC خوانده شد: ") + parsed.Proc +
+                        Lang.T(" با ") + parsed.Args.Count + Lang.T(" پارامتر."));
             _selectedProc = parsed.Proc;
             lblSelectedProc.Text = parsed.Proc;
             txtCodeProc.Text = parsed.Proc;
@@ -310,7 +310,7 @@ namespace SqlProcDebugger
                         { paramIndex = i; break; }
                     if (paramIndex < 0)
                     {
-                        warnings.Add("پارامتر " + arg.Name + " در پروسیجر " + parsed.Proc + " وجود ندارد.");
+                        warnings.Add(Lang.T("پارامتر ") + arg.Name + Lang.T(" در پروسیجر ") + parsed.Proc + Lang.T(" وجود ندارد."));
                         continue;
                     }
                 }
@@ -319,7 +319,7 @@ namespace SqlProcDebugger
                     paramIndex = positional++;
                     if (paramIndex >= _params.Count)
                     {
-                        warnings.Add("پارامتر موقعیتی اضافه: " + arg.Raw);
+                        warnings.Add(Lang.T("پارامتر موقعیتی اضافه: ") + arg.Raw);
                         continue;
                     }
                 }
@@ -333,8 +333,8 @@ namespace SqlProcDebugger
                     row.Cells["Value"].ReadOnly = false;
                 applied++;
                 if (!string.IsNullOrEmpty(arg.UnresolvedVariable) && !arg.IsOutput)
-                    warnings.Add("مقدار متغیر " + arg.UnresolvedVariable + " برای " +
-                                 _params[paramIndex].Name + " پیدا نشد؛ خودت در جدول واردش کن.");
+                    warnings.Add(Lang.T("مقدار متغیر ") + arg.UnresolvedVariable + Lang.T(" برای ") +
+                                 _params[paramIndex].Name + Lang.T(" پیدا نشد؛ خودت در جدول واردش کن."));
                 AppLog.Write("DEBUG", "ExecParse",
                     _params[paramIndex].Name + " = " +
                     (arg.IsNull ? "NULL" : MaskIfSensitive(_params[paramIndex].Name, arg.Value)) +
@@ -342,21 +342,21 @@ namespace SqlProcDebugger
             }
             rbProcMode.Checked = true;
             tabMain.SelectedIndex = 0;
-            SetStatus("EXEC خوانده شد: " + parsed.Proc + " — " + applied +
-                      " پارامتر در جدول پر شد. بررسی کن و F5 بزن.");
+            SetStatus(Lang.T("EXEC خوانده شد: ") + parsed.Proc + " — " + applied +
+                      Lang.T(" پارامتر در جدول پر شد. بررسی کن و F5 بزن."));
             if (warnings.Count > 0)
                 MessageBox.Show(string.Join("\r\n", warnings.ToArray()),
-                    "چند نکته در EXEC", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Lang.T("چند نکته در EXEC"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void DebugExecClicked()
         {
             string sql = (txtSql.Text ?? "").Trim();
-            if (sql.Length == 0 || sql.StartsWith("-- کد EXEC"))
+            if (sql.Length == 0 || sql.StartsWith("-- کد EXEC را") || sql.StartsWith("-- Paste the EXEC"))
             {
-                MessageBox.Show("اول کد EXEC را با پارامترهایش در کادر SQL پیست کن. مثال:\r\n\r\n" +
+                MessageBox.Show(Lang.T("اول کد EXEC را با پارامترهایش در کادر SQL پیست کن. مثال:\r\n\r\n") +
                     "EXEC dbo.MyProc @Id = 123, @Name = N'...', @FromDate = '2026-01-01'",
-                    "کد EXEC خالی است", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Lang.T("کد EXEC خالی است"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtSql.Focus();
                 return;
             }
@@ -437,7 +437,7 @@ namespace SqlProcDebugger
                 }
                 else if (p.TypeName == "decimal" || p.TypeName == "numeric")
                     type += "(" + p.Precision + "," + p.Scale + ")";
-                if (p.HasDefault) type += "  [پیش‌فرض دارد]";
+                if (p.HasDefault) type += Lang.T("  [پیش‌فرض دارد]");
                 int i = gridParams.Rows.Add(p.Name, type, p.IsOutput, false, "");
                 if (p.IsOutput) gridParams.Rows[i].Cells["Value"].ReadOnly = true;
             }
@@ -463,7 +463,7 @@ namespace SqlProcDebugger
         private void GenerateExecText()
         {
             if (string.IsNullOrEmpty(_selectedProc))
-            { MessageBox.Show("اول یک پروسیجر از لیست دابل‌کلیک کن."); return; }
+            { MessageBox.Show(Lang.T("اول یک پروسیجر از لیست دابل‌کلیک کن.")); return; }
             ReadParamsFromGrid();
             StringBuilder sb = new StringBuilder();
             foreach (ProcParam p in _params)
@@ -484,8 +484,8 @@ namespace SqlProcDebugger
                 if (p.IsOutput) sb.AppendLine("SELECT " + p.Name + " AS " + p.Name.TrimStart(new char[] { '@' }) + ";");
             txtSql.Text = sb.ToString();
             rbSqlMode.Checked = true;
-            AppLog.Info("Run", "متن EXEC ساخته شد برای " + _selectedProc);
-            SetStatus("متن EXEC در کادر SQL ساخته شد؛ حالت «SQL دستی» فعال است.");
+            AppLog.Info("Run", Lang.T("متن EXEC ساخته شد برای ") + _selectedProc);
+            SetStatus(Lang.T("متن EXEC در کادر SQL ساخته شد؛ حالت «SQL دستی» فعال است."));
         }
 
         private string SqlLiteral(ProcParam p)
@@ -512,8 +512,8 @@ namespace SqlProcDebugger
             bool procMode = rbProcMode.Checked;
             if (procMode && string.IsNullOrEmpty(_selectedProc))
             {
-                MessageBox.Show("اول از لیست سمت چپ روی پروسیجر اصلی دابل‌کلیک کن، یا حالت «SQL دستی» را انتخاب کن و EXEC بنویس.",
-                    "پروسیجر انتخاب نشده", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(Lang.T("اول از لیست سمت چپ روی پروسیجر اصلی دابل‌کلیک کن، یا حالت «SQL دستی» را انتخاب کن و EXEC بنویس."),
+                    Lang.T("پروسیجر انتخاب نشده"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             ReadParamsFromGrid();
@@ -522,8 +522,8 @@ namespace SqlProcDebugger
                 string normalized = ExecParser.NormalizeForExecution(txtSql.Text);
                 if (normalized != txtSql.Text)
                 {
-                    AppLog.Info("Run", "فرم کوتاه EXEC به T-SQL معتبر تبدیل شد (DECLARE بدون نوع / OUTPUT بدون مساوی).");
-                    AppLog.Write("DEBUG", "Run", "SQL بعد از تبدیل:", normalized);
+                    AppLog.Info("Run", Lang.T("فرم کوتاه EXEC به T-SQL معتبر تبدیل شد (DECLARE بدون نوع / OUTPUT بدون مساوی)."));
+                    AppLog.Write("DEBUG", "Run", Lang.T("SQL بعد از تبدیل:"), normalized);
                     txtSql.Text = normalized;
                 }
             }
@@ -536,10 +536,10 @@ namespace SqlProcDebugger
                         missing.Add(p.Name);
                 if (missing.Count > 0)
                 {
-                    MessageBox.Show("برای این پارامترها مقدار وارد نشده و پیش‌فرض هم ندارند:\r\n" +
+                    MessageBox.Show(Lang.T("برای این پارامترها مقدار وارد نشده و پیش‌فرض هم ندارند:\r\n") +
                         string.Join("\r\n", missing.ToArray()) +
-                        "\r\n\r\nمقدار بده، یا اگر واقعاً NULL می‌خواهی تیک ستون NULL را بزن.",
-                        "پارامتر خالی", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                        Lang.T("\r\n\r\nمقدار بده، یا اگر واقعاً NULL می‌خواهی تیک ستون NULL را بزن."),
+                        Lang.T("پارامتر خالی"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return;
                 }
             }
@@ -557,31 +557,31 @@ namespace SqlProcDebugger
             AppLog.CurrentRunId = Guid.NewGuid().ToString("N").Substring(0, 8);
             lock (_traceGate) _liveTrace.Clear();
             btnRun.Enabled = false; btnStop.Enabled = true;
-            txtError.Text = "در حال اجرا...";
-            SetStatus("در حال اجرا: " + (procMode ? _selectedProc : "SQL دستی") + " ...");
-            AppLog.Write("INFO", "Run", "شروع اجرا", s.Describe() + " | حالت=" + (procMode ? "پروسیجر" : "SQL دستی") +
-                         " | هدف=" + root + " | همه خطاها=" + allErrors + " | ردیابی زنده=" + liveTrace +
+            txtError.Text = Lang.T("در حال اجرا...");
+            SetStatus(Lang.T("در حال اجرا: ") + (procMode ? _selectedProc : Lang.T("SQL دستی")) + " ...");
+            AppLog.Write("INFO", "Run", Lang.T("شروع اجرا"), s.Describe() + Lang.T(" | حالت=") + (procMode ? Lang.T("پروسیجر") : Lang.T("SQL دستی")) +
+                         Lang.T(" | هدف=") + root + Lang.T(" | همه خطاها=") + allErrors + Lang.T(" | ردیابی زنده=") + liveTrace +
                          " | ExtendedEvents=" + xeTrace + " | Timeout=" + timeout);
             if (procMode && logParams)
             {
                 foreach (ProcParam p in pars)
                 {
-                    string val = p.IsOutput ? "(OUTPUT)" : p.UseDefault ? "(پیش‌فرض)" :
+                    string val = p.IsOutput ? "(OUTPUT)" : p.UseDefault ? Lang.T("(پیش‌فرض)") :
                                  p.IsNull ? "NULL" : MaskIfSensitive(p.Name, p.ValueText);
                     AppLog.Write("DEBUG", "Param", p.Name + " " + p.TypeName + " = " + val, null);
                 }
             }
             if (!procMode)
             {
-                AppLog.Write("DEBUG", "Run", "متن SQL اجرا شده:", sql);
+                AppLog.Write("DEBUG", "Run", Lang.T("متن SQL اجرا شده:"), sql);
                 try
                 {
                     ParsedExec pe = ExecParser.Parse(sql);
-                    AppLog.Info("Run", "EXEC شناسایی شد: " + pe.Proc + " با " + pe.Args.Count + " پارامتر.");
+                    AppLog.Info("Run", Lang.T("EXEC شناسایی شد: ") + pe.Proc + Lang.T(" با ") + pe.Args.Count + Lang.T(" پارامتر."));
                     if (logParams)
                         foreach (ExecArg a in pe.Args)
                             AppLog.Write("DEBUG", "Param",
-                                (string.IsNullOrEmpty(a.Name) ? "(موقعیتی)" : a.Name) + " = " +
+                                (string.IsNullOrEmpty(a.Name) ? Lang.T("(موقعیتی)") : a.Name) + " = " +
                                 (a.IsNull ? "NULL" : MaskIfSensitive(a.Name, a.Value)) +
                                 (a.IsOutput ? " OUTPUT" : ""), null);
                 }
@@ -602,7 +602,7 @@ namespace SqlProcDebugger
             {
                 result = new RunResult();
                 result.FatalMessage = DescribeException(ex);
-                AppLog.Error("Run", "اجرای برنامه به خطای پیش‌بینی‌نشده خورد: " + result.FatalMessage);
+                AppLog.Error("Run", Lang.T("اجرای برنامه به خطای پیش‌بینی‌نشده خورد: ") + result.FatalMessage);
             }
             finally
             {
@@ -616,9 +616,9 @@ namespace SqlProcDebugger
 
         private void StopClicked()
         {
-            AppLog.Warn("Run", "کاربر دکمه توقف را زد؛ دستور در حال اجرا لغو می‌شود.");
+            AppLog.Warn("Run", Lang.T("کاربر دکمه توقف را زد؛ دستور در حال اجرا لغو می‌شود."));
             try { if (_runningCmd != null) _runningCmd.Cancel(); } catch { }
-            SetStatus("درخواست توقف ارسال شد...");
+            SetStatus(Lang.T("درخواست توقف ارسال شد..."));
         }
 
         private RunResult ExecuteRun(ConnSettings s, bool procMode, string proc, string sql,
@@ -657,7 +657,7 @@ namespace SqlProcDebugger
                     conn.Open();
                     using (SqlCommand spidCmd = new SqlCommand("SELECT @@SPID", conn))
                         res.Spid = Convert.ToInt32(spidCmd.ExecuteScalar());
-                    AppLog.Info("Run", "سشن اجرا باز شد. SPID=" + res.Spid);
+                    AppLog.Info("Run", Lang.T("سشن اجرا باز شد. SPID=") + res.Spid);
 
                     if (xeTrace) xeSession = StartXeSession(s, res.Spid);
 
@@ -735,10 +735,10 @@ namespace SqlProcDebugger
                                         rows++;
                                     }
                                     if (rows > 5000)
-                                        AppLog.Warn("Run", "نتیجه " + rows + " ردیف داشت؛ فقط ۵۰۰۰ ردیف اول نمایش داده می‌شود.");
+                                        AppLog.Warn("Run", Lang.T("نتیجه ") + rows + Lang.T(" ردیف داشت؛ فقط ۵۰۰۰ ردیف اول نمایش داده می‌شود."));
                                     res.Tables.Add(dt);
-                                    AppLog.Info("Run", "یک مجموعه نتیجه برگشت: " + dt.Columns.Count +
-                                                " ستون، " + rows + " ردیف.");
+                                    AppLog.Info("Run", Lang.T("یک مجموعه نتیجه برگشت: ") + dt.Columns.Count +
+                                                Lang.T(" ستون، ") + rows + Lang.T(" ردیف."));
                                 } while (reader.NextResult());
                                 res.RecordsAffected = reader.RecordsAffected;
                             }
@@ -781,7 +781,7 @@ namespace SqlProcDebugger
             catch (Exception ex)
             {
                 res.FatalMessage = DescribeException(ex);
-                AppLog.Error("Run", "اجرا با خطای اتصال/برنامه متوقف شد: " + res.FatalMessage);
+                AppLog.Error("Run", Lang.T("اجرا با خطای اتصال/برنامه متوقف شد: ") + res.FatalMessage);
             }
             finally
             {
@@ -796,9 +796,9 @@ namespace SqlProcDebugger
                 sw.Stop();
                 res.DurationMs = sw.ElapsedMilliseconds;
                 AppLog.Write(res.Errors.Count > 0 ? "ERROR" : "INFO", "Run",
-                    "پایان اجرا در " + res.DurationMs + " میلی‌ثانیه | خطاها: " + res.Errors.Count +
-                    " | PRINTها: " + res.Prints.Count + " | مجموعه نتیجه: " + res.Tables.Count +
-                    " | ردیف‌های تحت تأثیر: " + res.RecordsAffected +
+                    Lang.T("پایان اجرا در ") + res.DurationMs + Lang.T(" میلی‌ثانیه | خطاها: ") + res.Errors.Count +
+                    Lang.T(" | PRINTها: ") + res.Prints.Count + Lang.T(" | مجموعه نتیجه: ") + res.Tables.Count +
+                    Lang.T(" | ردیف‌های تحت تأثیر: ") + res.RecordsAffected +
                     (string.IsNullOrEmpty(res.ReturnValue) ? "" : " | RETURN=" + res.ReturnValue), null);
             }
             return res;
@@ -844,7 +844,7 @@ namespace SqlProcDebugger
             }
             catch (Exception ex)
             {
-                throw new Exception("مقدار پارامتر " + p.Name + " (" + p.TypeName + ") معتبر نیست: «" + v + "» — " + ex.Message);
+                throw new Exception(Lang.T("مقدار پارامتر ") + p.Name + " (" + p.TypeName + Lang.T(") معتبر نیست: «") + v + "» — " + ex.Message);
             }
         }
 
@@ -942,7 +942,7 @@ namespace SqlProcDebugger
                         {
                             using (SqlCommand cmd = new SqlCommand(
                                 "SELECT r.status, ISNULL(r.wait_type,''), ISNULL(r.blocking_session_id,0), " +
-                                "ISNULL(OBJECT_SCHEMA_NAME(t.objectid, t.dbid) + '.' + OBJECT_NAME(t.objectid, t.dbid),'(SQL دستی)'), " +
+                                Lang.T("ISNULL(OBJECT_SCHEMA_NAME(t.objectid, t.dbid) + '.' + OBJECT_NAME(t.objectid, t.dbid),'(SQL دستی)'), ") +
                                 "r.statement_start_offset, r.statement_end_offset, " +
                                 "SUBSTRING(t.text, (r.statement_start_offset/2)+1, " +
                                 "((CASE r.statement_end_offset WHEN -1 THEN DATALENGTH(t.text) ELSE r.statement_end_offset END " +
@@ -965,7 +965,7 @@ namespace SqlProcDebugger
                                             string wait = r.GetString(1);
                                             int blocking = Convert.ToInt32(r.GetValue(2));
                                             string entry = DateTime.Now.ToString("HH:mm:ss.fff") + "  " + obj +
-                                                (blocking > 0 ? "  [بلاک شده توسط SPID " + blocking + "]" : "") +
+                                                (blocking > 0 ? Lang.T("  [بلاک شده توسط SPID ") + blocking + "]" : "") +
                                                 (wait.Length > 0 ? "  [wait: " + wait + "]" : "") +
                                                 Environment.NewLine + "    " + OneLine(stmt, 300);
                                             lock (_traceGate) _liveTrace.Add(entry);
@@ -977,7 +977,7 @@ namespace SqlProcDebugger
                         }
                         catch (Exception ex)
                         {
-                            AppLog.Warn("TraceLive", "ردیابی زنده متوقف شد (احتمالاً مجوز خواندن DMV نیست): " + ex.Message);
+                            AppLog.Warn("TraceLive", Lang.T("ردیابی زنده متوقف شد (احتمالاً مجوز خواندن DMV نیست): ") + ex.Message);
                             return;
                         }
                         Thread.Sleep(100);
@@ -986,7 +986,7 @@ namespace SqlProcDebugger
             }
             catch (Exception ex)
             {
-                AppLog.Warn("TraceLive", "اتصال ردیابی زنده برقرار نشد: " + ex.Message);
+                AppLog.Warn("TraceLive", Lang.T("اتصال ردیابی زنده برقرار نشد: ") + ex.Message);
             }
         }
 
@@ -1016,13 +1016,13 @@ namespace SqlProcDebugger
                 using (SqlConnection c = OpenConn(s, "SqlProcDebugger-XE"))
                 using (SqlCommand cmd = new SqlCommand(sql, c))
                 { cmd.CommandTimeout = 30; cmd.ExecuteNonQuery(); }
-                AppLog.Info("XE", "سشن Extended Events شروع شد: " + name + " (فقط برای SPID " + spid + ")");
+                AppLog.Info("XE", Lang.T("سشن Extended Events شروع شد: ") + name + Lang.T(" (فقط برای SPID ") + spid + ")");
                 return name;
             }
             catch (Exception ex)
             {
-                AppLog.Warn("XE", "Extended Events شروع نشد؛ اجرا بدون آن ادامه پیدا می‌کند. " +
-                    "علت معمول: یوزر مجوز ALTER ANY EVENT SESSION ندارد. جزئیات: " + DescribeException(ex));
+                AppLog.Warn("XE", Lang.T("Extended Events شروع نشد؛ اجرا بدون آن ادامه پیدا می‌کند. ") +
+                    Lang.T("علت معمول: یوزر مجوز ALTER ANY EVENT SESSION ندارد. جزئیات: ") + DescribeException(ex));
                 return null;
             }
         }
@@ -1045,7 +1045,7 @@ namespace SqlProcDebugger
                 }
                 if (string.IsNullOrEmpty(xml))
                 {
-                    AppLog.Warn("XE", "از Extended Events داده‌ای برنگشت.");
+                    AppLog.Warn("XE", Lang.T("از Extended Events داده‌ای برنگشت."));
                     return events;
                 }
                 XDocument doc = XDocument.Parse(xml);
@@ -1064,11 +1064,11 @@ namespace SqlProcDebugger
                     events.Add(e);
                 }
                 ResolveXeObjectNames(s, events);
-                AppLog.Info("XE", events.Count + " رویداد Extended Events جمع شد.");
+                AppLog.Info("XE", events.Count + Lang.T(" رویداد Extended Events جمع شد."));
             }
             catch (Exception ex)
             {
-                AppLog.Warn("XE", "خواندن رویدادهای Extended Events نشد: " + DescribeException(ex));
+                AppLog.Warn("XE", Lang.T("خواندن رویدادهای Extended Events نشد: ") + DescribeException(ex));
             }
             return events;
         }
@@ -1104,7 +1104,7 @@ namespace SqlProcDebugger
             }
             catch (Exception ex)
             {
-                AppLog.Warn("XE", "تبدیل object_id به اسم پروسیجر نشد: " + ex.Message);
+                AppLog.Warn("XE", Lang.T("تبدیل object_id به اسم پروسیجر نشد: ") + ex.Message);
             }
         }
 
@@ -1120,12 +1120,12 @@ namespace SqlProcDebugger
                     cmd.Parameters.AddWithValue("@name", name);
                     cmd.ExecuteNonQuery();
                 }
-                AppLog.Info("XE", "سشن Extended Events پاک شد: " + name);
+                AppLog.Info("XE", Lang.T("سشن Extended Events پاک شد: ") + name);
             }
             catch (Exception ex)
             {
-                AppLog.Warn("XE", "پاک کردن سشن Extended Events نشد (" + name + "): " + ex.Message +
-                    " — اگر لازم بود دستی در SSMS پاکش کن.");
+                AppLog.Warn("XE", Lang.T("پاک کردن سشن Extended Events نشد (") + name + "): " + ex.Message +
+                    Lang.T(" — اگر لازم بود دستی در SSMS پاکش کن."));
             }
         }
 
@@ -1136,7 +1136,7 @@ namespace SqlProcDebugger
             tabResults.TabPages.Clear();
             for (int i = 0; i < res.Tables.Count; i++)
             {
-                TabPage tp = new TabPage("نتیجه " + (i + 1) + " (" + res.Tables[i].Rows.Count + " ردیف)");
+                TabPage tp = new TabPage(Lang.T("نتیجه ") + (i + 1) + " (" + res.Tables[i].Rows.Count + Lang.T(" ردیف)"));
                 DataGridView g = new DataGridView();
                 g.Dock = DockStyle.Fill; g.ReadOnly = true;
                 g.AllowUserToAddRows = false; g.RowHeadersVisible = false;
@@ -1146,9 +1146,9 @@ namespace SqlProcDebugger
             }
             if (res.Tables.Count == 0)
             {
-                TabPage tp = new TabPage("بدون نتیجه");
+                TabPage tp = new TabPage(Lang.T("بدون نتیجه"));
                 Label l = new Label(); l.Dock = DockStyle.Fill;
-                l.Text = "این اجرا مجموعه نتیجه‌ای برنگرداند.";
+                l.Text = Lang.T("این اجرا مجموعه نتیجه‌ای برنگرداند.");
                 tp.Controls.Add(l);
                 tabResults.TabPages.Add(tp);
             }
@@ -1157,8 +1157,8 @@ namespace SqlProcDebugger
                 ob.AppendLine(kv.Key + " = " + kv.Value);
             if (!string.IsNullOrEmpty(res.ReturnValue))
                 ob.AppendLine("RETURN = " + res.ReturnValue);
-            ob.AppendLine("ردیف‌های تحت تأثیر (RecordsAffected): " + res.RecordsAffected);
-            ob.AppendLine("مدت اجرا: " + res.DurationMs + " میلی‌ثانیه | SPID: " + res.Spid);
+            ob.AppendLine(Lang.T("ردیف‌های تحت تأثیر (RecordsAffected): ") + res.RecordsAffected);
+            ob.AppendLine(Lang.T("مدت اجرا: ") + res.DurationMs + Lang.T(" میلی‌ثانیه | SPID: ") + res.Spid);
             txtOutputs.Text = ob.ToString();
 
             // خطاها
@@ -1169,34 +1169,34 @@ namespace SqlProcDebugger
 
             if (res.Errors.Count == 0 && string.IsNullOrEmpty(res.FatalMessage))
             {
-                txtError.Text = "✔ اجرا بدون خطا تمام شد در " + res.DurationMs + " میلی‌ثانیه." +
+                txtError.Text = Lang.T("✔ اجرا بدون خطا تمام شد در ") + res.DurationMs + Lang.T(" میلی‌ثانیه.") +
                     (res.Prints.Count > 0
-                        ? Environment.NewLine + Environment.NewLine + "پیام‌های PRINT:" + Environment.NewLine +
+                        ? Environment.NewLine + Environment.NewLine + Lang.T("پیام‌های PRINT:") + Environment.NewLine +
                           string.Join(Environment.NewLine, res.Prints.ToArray())
                         : "");
-                SetStatus("اجرا موفق بود (" + res.DurationMs + "ms). نتیجه در تب «نتیجه» است.");
+                SetStatus(Lang.T("اجرا موفق بود (") + res.DurationMs + Lang.T("ms). نتیجه در تب «نتیجه» است."));
             }
             else
             {
                 StringBuilder eb = new StringBuilder();
                 if (!string.IsNullOrEmpty(res.FatalMessage))
-                    eb.AppendLine("خطای اتصال/اجرا: " + res.FatalMessage).AppendLine();
+                    eb.AppendLine(Lang.T("خطای اتصال/اجرا: ") + res.FatalMessage).AppendLine();
                 for (int i = 0; i < res.Errors.Count; i++)
                 {
                     SqlErrorInfo e = res.Errors[i];
-                    eb.AppendLine("— خطای " + (i + 1) + " از " + res.Errors.Count + " —");
+                    eb.AppendLine(Lang.T("— خطای ") + (i + 1) + Lang.T(" از ") + res.Errors.Count + " —");
                     eb.AppendLine(e.Describe());
                     eb.AppendLine();
                 }
                 if (_mainError != null && !string.IsNullOrEmpty(_mainError.Procedure))
-                    eb.AppendLine("◀ منشأ خطا: پروسیجر «" + _mainError.Procedure + "»" +
-                                  (_mainError.Line > 0 ? " خط " + _mainError.Line : "") +
-                                  " — دکمه «باز کردن محل دقیق خطا در کد» را بزن.");
+                    eb.AppendLine(Lang.T("◀ منشأ خطا: پروسیجر «") + _mainError.Procedure + "»" +
+                                  (_mainError.Line > 0 ? Lang.T(" خط ") + _mainError.Line : "") +
+                                  Lang.T(" — دکمه «باز کردن محل دقیق خطا در کد» را بزن."));
                 else if (_mainError != null)
-                    eb.AppendLine("◀ SQL Server پروسیجر منشأ را اعلام نکرد (احتمالاً خطا در CATCH دوباره با پیام جدید پرتاب شده). " +
-                                  "دکمه «جستجوی متن خطا در همه پروسیجرها» محل SET شدن پیام را پیدا می‌کند.");
+                    eb.AppendLine(Lang.T("◀ SQL Server پروسیجر منشأ را اعلام نکرد (احتمالاً خطا در CATCH دوباره با پیام جدید پرتاب شده). ") +
+                                  Lang.T("دکمه «جستجوی متن خطا در همه پروسیجرها» محل SET شدن پیام را پیدا می‌کند."));
                 txtError.Text = eb.ToString();
-                SetStatus("اجرا با " + res.Errors.Count + " خطا تمام شد (" + res.DurationMs + "ms).");
+                SetStatus(Lang.T("اجرا با ") + res.Errors.Count + Lang.T(" خطا تمام شد (") + res.DurationMs + "ms).");
             }
 
             // ردیابی
@@ -1217,8 +1217,8 @@ namespace SqlProcDebugger
                         {
                             txtCodeProc.Text = proc;
                             ShowCode(proc, t.Result, line, msg);
-                            AppLog.Info("Error", "کد پروسیجر خطا (" + proc + ") در تب «کد پروسیجر» آماده شد" +
-                                        (line > 0 ? " و خط " + line + " قرمز شد." : "."));
+                            AppLog.Info("Error", Lang.T("کد پروسیجر خطا (") + proc + Lang.T(") در تب «کد پروسیجر» آماده شد") +
+                                        (line > 0 ? Lang.T(" و خط ") + line + Lang.T(" قرمز شد.") : "."));
                         }));
                     }
                 });
@@ -1231,7 +1231,7 @@ namespace SqlProcDebugger
             treeTrace.Nodes.Clear();
             if (xeEvents != null && xeEvents.Count > 0)
             {
-                TreeNode root = new TreeNode("ردیابی کامل Extended Events (" + xeEvents.Count + " رویداد)");
+                TreeNode root = new TreeNode(Lang.T("ردیابی کامل Extended Events (") + xeEvents.Count + Lang.T(" رویداد)"));
                 treeTrace.Nodes.Add(root);
                 List<TreeNode> stack = new List<TreeNode>();
                 stack.Add(root);
@@ -1244,7 +1244,7 @@ namespace SqlProcDebugger
                         string obj = e.Get("object_name");
                         if (string.IsNullOrEmpty(obj)) obj = "object_id=" + e.Get("object_id");
                         TreeNode n = new TreeNode("▶ " + obj);
-                        n.Tag = "ورود به " + obj + Environment.NewLine + "زمان: " + e.Time +
+                        n.Tag = Lang.T("ورود به ") + obj + Environment.NewLine + Lang.T("زمان: ") + e.Time +
                                 Environment.NewLine + DumpXe(e);
                         stack[stack.Count - 1].Nodes.Add(n);
                         stack.Add(n);
@@ -1265,29 +1265,29 @@ namespace SqlProcDebugger
                         string stmt = OneLine(e.Get("statement"), 120);
                         TreeNode n = new TreeNode("• " + stmt);
                         n.ForeColor = Color.FromArgb(75, 85, 99);
-                        n.Tag = "دستور در حال اجرا:" + Environment.NewLine + e.Get("statement") +
+                        n.Tag = Lang.T("دستور در حال اجرا:") + Environment.NewLine + e.Get("statement") +
                                 Environment.NewLine + DumpXe(e);
                         stack[stack.Count - 1].Nodes.Add(n);
                     }
                     else if (e.Name == "error_reported")
                     {
-                        TreeNode n = new TreeNode("✖ خطا Msg " + e.Get("error_number") + ": " +
+                        TreeNode n = new TreeNode(Lang.T("✖ خطا Msg ") + e.Get("error_number") + ": " +
                                                   OneLine(e.Get("message"), 100));
                         n.ForeColor = Color.FromArgb(185, 28, 28);
-                        n.Tag = "خطای گزارش‌شده:" + Environment.NewLine + DumpXe(e);
+                        n.Tag = Lang.T("خطای گزارش‌شده:") + Environment.NewLine + DumpXe(e);
                         stack[stack.Count - 1].Nodes.Add(n);
                     }
                 }
                 root.Expand();
                 foreach (TreeNode n in root.Nodes) n.Expand();
-                txtTraceDetail.Text = "درخت فراخوانی واقعی اجرا از Extended Events ساخته شد. " +
-                    "گره قرمز یعنی همان‌جا خطا رخ داده. دابل‌کلیک روی هر پروسیجر کدش را باز می‌کند.";
+                txtTraceDetail.Text = Lang.T("درخت فراخوانی واقعی اجرا از Extended Events ساخته شد. ") +
+                    Lang.T("گره قرمز یعنی همان‌جا خطا رخ داده. دابل‌کلیک روی هر پروسیجر کدش را باز می‌کند.");
             }
             else
             {
                 List<string> live;
                 lock (_traceGate) live = new List<string>(_liveTrace);
-                TreeNode root = new TreeNode("ردیابی زنده حین اجرا (DMV) — " + live.Count + " قدم");
+                TreeNode root = new TreeNode(Lang.T("ردیابی زنده حین اجرا (DMV) — ") + live.Count + Lang.T(" قدم"));
                 treeTrace.Nodes.Add(root);
                 foreach (string entry in live)
                 {
@@ -1298,11 +1298,11 @@ namespace SqlProcDebugger
                 }
                 root.Expand();
                 txtTraceDetail.Text = live.Count == 0
-                    ? "ردیابی زنده قدمی ثبت نکرد (اجرا خیلی سریع تمام شده یا گزینه‌اش خاموش بوده). " +
-                      "برای درخت دقیق فراخوانی، گزینه Extended Events را روشن کن (مجوز سرور می‌خواهد) " +
-                      "یا بعد از خطا دکمه «مسیر فراخوانی تا پروسیجر خطا» را بزن."
-                    : "این قدم‌ها حین اجرا از sys.dm_exec_requests خوانده شدند؛ ترتیبشان همان ترتیب واقعی ورود به پروسیجرهای تو در تو است. " +
-                      "برای دیدن دقیق‌تر هر دستور، Extended Events را روشن کن.";
+                    ? Lang.T("ردیابی زنده قدمی ثبت نکرد (اجرا خیلی سریع تمام شده یا گزینه‌اش خاموش بوده). ") +
+                      Lang.T("برای درخت دقیق فراخوانی، گزینه Extended Events را روشن کن (مجوز سرور می‌خواهد) ") +
+                      Lang.T("یا بعد از خطا دکمه «مسیر فراخوانی تا پروسیجر خطا» را بزن.")
+                    : Lang.T("این قدم‌ها حین اجرا از sys.dm_exec_requests خوانده شدند؛ ترتیبشان همان ترتیب واقعی ورود به پروسیجرهای تو در تو است. ") +
+                      Lang.T("برای دیدن دقیق‌تر هر دستور، Extended Events را روشن کن.");
             }
             treeTrace.EndUpdate();
         }
@@ -1352,18 +1352,18 @@ namespace SqlProcDebugger
         private async void LoadCodeClicked(string proc, int highlightLine, string searchText)
         {
             proc = (proc ?? "").Trim();
-            if (proc.Length == 0) { MessageBox.Show("نام پروسیجر را وارد کن."); return; }
+            if (proc.Length == 0) { MessageBox.Show(Lang.T("نام پروسیجر را وارد کن.")); return; }
             ConnSettings s = ReadSettingsFromUi();
-            SetStatus("در حال خواندن کد " + proc + " ...");
+            SetStatus(Lang.T("در حال خواندن کد ") + proc + " ...");
             try
             {
                 string code = await Task.Run(delegate { return FetchDefinition(s, proc); });
                 if (string.IsNullOrEmpty(code))
                 {
-                    AppLog.Warn("Code", "کد " + proc + " پیدا نشد یا قابل خواندن نیست (رمزنگاری‌شده یا بدون مجوز VIEW DEFINITION).");
-                    MessageBox.Show("کد «" + proc + "» پیدا نشد یا قابل خواندن نیست.\r\n" +
-                        "علت‌های معمول: پروسیجر WITH ENCRYPTION ساخته شده، یا یوزرت مجوز VIEW DEFINITION ندارد، یا نام اشتباه است.",
-                        "کد پیدا نشد", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    AppLog.Warn("Code", Lang.T("کد ") + proc + Lang.T(" پیدا نشد یا قابل خواندن نیست (رمزنگاری‌شده یا بدون مجوز VIEW DEFINITION)."));
+                    MessageBox.Show(Lang.T("کد «") + proc + Lang.T("» پیدا نشد یا قابل خواندن نیست.\r\n") +
+                        Lang.T("علت‌های معمول: پروسیجر WITH ENCRYPTION ساخته شده، یا یوزرت مجوز VIEW DEFINITION ندارد، یا نام اشتباه است."),
+                        Lang.T("کد پیدا نشد"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     return;
                 }
                 txtCodeProc.Text = proc;
@@ -1372,8 +1372,8 @@ namespace SqlProcDebugger
             }
             catch (Exception ex)
             {
-                AppLog.Error("Code", "خواندن کد " + proc + " نشد: " + DescribeException(ex));
-                MessageBox.Show("خواندن کد نشد:\r\n" + DescribeException(ex), "خطا",
+                AppLog.Error("Code", Lang.T("خواندن کد ") + proc + Lang.T(" نشد: ") + DescribeException(ex));
+                MessageBox.Show(Lang.T("خواندن کد نشد:\r\n") + DescribeException(ex), Lang.T("خطا"),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -1411,7 +1411,7 @@ namespace SqlProcDebugger
                     HighlightLine(lineStarts, lines, ln, Color.FromArgb(113, 63, 18), Color.FromArgb(254, 240, 138));
             }
             if (errLines.Count == 0)
-                lstCodeErrors.Items.Add("هنوز خطایی برای این پروسیجر برخورد نکرده؛ بعد از اجرا فقط محل همان خطا اینجا می‌آید.");
+                lstCodeErrors.Items.Add(Lang.T("هنوز خطایی برای این پروسیجر برخورد نکرده؛ بعد از اجرا فقط محل همان خطا اینجا می‌آید."));
             // خط دقیق خطا قرمز
             if (highlightLine >= 1 && highlightLine <= lines.Length)
             {
@@ -1436,13 +1436,13 @@ namespace SqlProcDebugger
             lstCallees.Items.Clear();
             foreach (Callee cal in ExtractCallees(lines))
                 lstCallees.Items.Add(cal.Name);
-            lblCodeInfo.Text = proc + " — " + lines.Length + " خط" +
-                (highlightLine > 0 ? " | خط خطا: " + highlightLine + " (قرمز)" : "") +
-                " | محل خطای واقعی: " + errLines.Count + " | " +
-                lstCallees.Items.Count + " فراخوانی داخلی";
+            lblCodeInfo.Text = proc + " — " + lines.Length + Lang.T(" خط") +
+                (highlightLine > 0 ? Lang.T(" | خط خطا: ") + highlightLine + Lang.T(" (قرمز)") : "") +
+                Lang.T(" | محل خطای واقعی: ") + errLines.Count + " | " +
+                lstCallees.Items.Count + Lang.T(" فراخوانی داخلی");
             _findPos = 0;
-            AppLog.Info("Code", "کد " + proc + " نمایش داده شد (" + lines.Length + " خط" +
-                        (highlightLine > 0 ? "، خط خطا " + highlightLine : "") + ").");
+            AppLog.Info("Code", Lang.T("کد ") + proc + Lang.T(" نمایش داده شد (") + lines.Length + Lang.T(" خط") +
+                        (highlightLine > 0 ? Lang.T("، خط خطا ") + highlightLine : "") + ").");
         }
 
         private void HighlightLine(List<int> lineStarts, string[] lines, int lineNo, Color back, Color fore)
@@ -1494,7 +1494,7 @@ namespace SqlProcDebugger
                 if (Regex.IsMatch(l, @"(?i)\bsp_executesql\b") && !seen.ContainsKey("(dynamic)"))
                 {
                     seen["(dynamic)"] = true;
-                    list.Add(new Callee { Name = "(SQL داینامیک: sp_executesql)", Line = i + 1 });
+                    list.Add(new Callee { Name = Lang.T("(SQL داینامیک: sp_executesql)"), Line = i + 1 });
                 }
                 foreach (Match m in rx.Matches(lines[i]))
                 {
@@ -1541,7 +1541,7 @@ namespace SqlProcDebugger
             int idx = rtbCode.Text.IndexOf(q, _findPos, StringComparison.OrdinalIgnoreCase);
             if (idx < 0 && _findPos > 0)
                 idx = rtbCode.Text.IndexOf(q, 0, StringComparison.OrdinalIgnoreCase);
-            if (idx < 0) { SetStatus("«" + q + "» در این کد پیدا نشد."); return; }
+            if (idx < 0) { SetStatus("«" + q + Lang.T("» در این کد پیدا نشد.")); return; }
             rtbCode.SelectionStart = idx;
             rtbCode.SelectionLength = q.Length;
             rtbCode.ScrollToCaret();
@@ -1553,7 +1553,7 @@ namespace SqlProcDebugger
         {
             if (string.IsNullOrEmpty(_currentCode)) return;
             Clipboard.SetText(_currentCode);
-            SetStatus("کد " + _currentCodeProc + " بدون شماره خط کپی شد.");
+            SetStatus(Lang.T("کد ") + _currentCodeProc + Lang.T(" بدون شماره خط کپی شد."));
         }
 
         private void OpenLogFolder()
@@ -1566,12 +1566,12 @@ namespace SqlProcDebugger
         private void OpenErrorLocationClicked()
         {
             if (_mainError == null)
-            { MessageBox.Show("هنوز خطایی ثبت نشده؛ اول پروسیجر را اجرا کن."); return; }
+            { MessageBox.Show(Lang.T("هنوز خطایی ثبت نشده؛ اول پروسیجر را اجرا کن.")); return; }
             if (string.IsNullOrEmpty(_mainError.Procedure))
             {
-                MessageBox.Show("SQL Server پروسیجر منشأ این خطا را اعلام نکرده (معمولاً چون خطا در CATCH با پیام جدید دوباره پرتاب شده).\r\n" +
-                    "الان جستجوی متن خطا در همه پروسیجرها را باز می‌کنم تا محل SET شدن پیام پیدا شود.",
-                    "منشأ اعلام نشده", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(Lang.T("SQL Server پروسیجر منشأ این خطا را اعلام نکرده (معمولاً چون خطا در CATCH با پیام جدید دوباره پرتاب شده).\r\n") +
+                    Lang.T("الان جستجوی متن خطا در همه پروسیجرها را باز می‌کنم تا محل SET شدن پیام پیدا شود."),
+                    Lang.T("منشأ اعلام نشده"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 SearchErrorTextClicked();
                 return;
             }
@@ -1581,7 +1581,7 @@ namespace SqlProcDebugger
         private void SearchErrorTextClicked()
         {
             if (_mainError == null)
-            { MessageBox.Show("هنوز خطایی ثبت نشده؛ اول پروسیجر را اجرا کن."); return; }
+            { MessageBox.Show(Lang.T("هنوز خطایی ثبت نشده؛ اول پروسیجر را اجرا کن.")); return; }
             txtSearchText.Text = _mainError.Message;
             tabMain.SelectedIndex = 5;
             SearchModulesClicked();
@@ -1590,10 +1590,10 @@ namespace SqlProcDebugger
         private async void SearchModulesClicked()
         {
             string text = (txtSearchText.Text ?? "").Trim();
-            if (text.Length < 3) { MessageBox.Show("متن جستجو خیلی کوتاه است."); return; }
+            if (text.Length < 3) { MessageBox.Show(Lang.T("متن جستجو خیلی کوتاه است.")); return; }
             ConnSettings s = ReadSettingsFromUi();
             btnSearchModules.Enabled = false;
-            SetStatus("در حال جستجوی متن خطا در کد همه پروسیجرها...");
+            SetStatus(Lang.T("در حال جستجوی متن خطا در کد همه پروسیجرها..."));
             try
             {
                 List<SearchHit> hits = await Task.Run(delegate { return SearchInModules(s, text); });
@@ -1601,14 +1601,14 @@ namespace SqlProcDebugger
                 lstSearchResults.Items.Clear();
                 foreach (SearchHit h in hits) lstSearchResults.Items.Add(h.ToString());
                 SetStatus(hits.Count == 0
-                    ? "هیچ پروسیجری این متن را در کدش ندارد (ممکن است پیام با متغیر/چند تکه ساخته شده باشد؛ تکه کوتاه‌تری را امتحان کن)."
-                    : hits.Count + " محل پیدا شد. روی هر کدام دابل‌کلیک کن تا کدش روی همان خط باز شود.");
-                AppLog.Info("Search", "جستجوی «" + OneLine(text, 80) + "» => " + hits.Count + " نتیجه.");
+                    ? Lang.T("هیچ پروسیجری این متن را در کدش ندارد (ممکن است پیام با متغیر/چند تکه ساخته شده باشد؛ تکه کوتاه‌تری را امتحان کن).")
+                    : hits.Count + Lang.T(" محل پیدا شد. روی هر کدام دابل‌کلیک کن تا کدش روی همان خط باز شود."));
+                AppLog.Info("Search", Lang.T("جستجوی «") + OneLine(text, 80) + "» => " + hits.Count + Lang.T(" نتیجه."));
             }
             catch (Exception ex)
             {
-                AppLog.Error("Search", "جستجو در پروسیجرها نشد: " + DescribeException(ex));
-                MessageBox.Show("جستجو نشد:\r\n" + DescribeException(ex), "خطا",
+                AppLog.Error("Search", Lang.T("جستجو در پروسیجرها نشد: ") + DescribeException(ex));
+                MessageBox.Show(Lang.T("جستجو نشد:\r\n") + DescribeException(ex), Lang.T("خطا"),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { btnSearchModules.Enabled = true; }
@@ -1640,17 +1640,17 @@ namespace SqlProcDebugger
                                 });
                     }
                     if (sysHits.Count > 0)
-                        AppLog.Info("Search", "آیدی " + trimmed + " در sys.messages پیدا شد.");
+                        AppLog.Info("Search", Lang.T("آیدی ") + trimmed + Lang.T(" در sys.messages پیدا شد."));
                 }
                 catch (Exception ex)
                 {
-                    AppLog.Warn("Search", "خواندن sys.messages نشد: " + ex.Message);
+                    AppLog.Warn("Search", Lang.T("خواندن sys.messages نشد: ") + ex.Message);
                 }
             }
             foreach (string candidate in MessageCandidates(message))
             {
                 List<SearchHit> hits = SearchCandidate(s, candidate);
-                AppLog.Write("DEBUG", "Search", "کاندید جستجو: «" + OneLine(candidate, 80) + "» => " + hits.Count + " نتیجه", null);
+                AppLog.Write("DEBUG", "Search", Lang.T("کاندید جستجو: «") + OneLine(candidate, 80) + "» => " + hits.Count + Lang.T(" نتیجه"), null);
                 if (hits.Count > 0)
                 {
                     if (isNumericId)
@@ -1764,7 +1764,7 @@ namespace SqlProcDebugger
             SearchHit h = _searchHits[i];
             if (h.Proc == "(sys.messages)")
             {
-                MessageBox.Show("این آیدی در sys.messages تعریف شده:\r\n\r\n" + h.Text,
+                MessageBox.Show(Lang.T("این آیدی در sys.messages تعریف شده:\r\n\r\n") + h.Text,
                     "sys.messages", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -1776,18 +1776,18 @@ namespace SqlProcDebugger
         {
             if (_mainError == null || string.IsNullOrEmpty(_mainError.Procedure))
             {
-                MessageBox.Show("اول باید خطایی با پروسیجر مشخص ثبت شده باشد.\r\n" +
-                    "اگر پروسیجر منشأ اعلام نشده، از «جستجوی متن خطا» استفاده کن.",
-                    "مسیر فراخوانی", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show(Lang.T("اول باید خطایی با پروسیجر مشخص ثبت شده باشد.\r\n") +
+                    Lang.T("اگر پروسیجر منشأ اعلام نشده، از «جستجوی متن خطا» استفاده کن."),
+                    Lang.T("مسیر فراخوانی"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             string root = !string.IsNullOrEmpty(_lastRootProc) ? _lastRootProc : _selectedProc;
             if (string.IsNullOrEmpty(root))
-            { MessageBox.Show("پروسیجر اصلی مشخص نیست."); return; }
+            { MessageBox.Show(Lang.T("پروسیجر اصلی مشخص نیست.")); return; }
             string target = _mainError.Procedure;
             ConnSettings s = ReadSettingsFromUi();
             btnCallPath.Enabled = false;
-            SetStatus("در حال پیدا کردن مسیر فراخوانی از " + root + " تا " + target + " ...");
+            SetStatus(Lang.T("در حال پیدا کردن مسیر فراخوانی از ") + root + Lang.T(" تا ") + target + " ...");
             try
             {
                 List<string> path = await Task.Run(delegate { return FindCallPath(s, root, target); });
@@ -1801,42 +1801,42 @@ namespace SqlProcDebugger
                     {
                         bool last = i == path.Count - 1;
                         TreeNode n = new TreeNode((last ? "✖ " : "▶ ") + path[i] +
-                            (last && _mainError.Line > 0 ? "   ← خطا در خط " + _mainError.Line : ""));
+                            (last && _mainError.Line > 0 ? Lang.T("   ← خطا در خط ") + _mainError.Line : ""));
                         n.Tag = path[i] + Environment.NewLine +
-                                (last ? _mainError.Describe() : "این پروسیجر، پروسیجر بعدی زنجیره را EXEC می‌کند. دابل‌کلیک = نمایش کد");
+                                (last ? _mainError.Describe() : Lang.T("این پروسیجر، پروسیجر بعدی زنجیره را EXEC می‌کند. دابل‌کلیک = نمایش کد"));
                         if (last) n.ForeColor = Color.FromArgb(185, 28, 28);
                         if (parent == null) treeTrace.Nodes.Add(n); else parent.Nodes.Add(n);
                         parent = n;
                     }
                     treeTrace.ExpandAll();
-                    txtTraceDetail.Text = "مسیر فراخوانی پیدا شد:\r\n" +
-                        string.Join("\r\n  ← EXEC می‌کند\r\n", path.ToArray()) +
-                        "\r\n\r\nیعنی خطا از عمیق‌ترین پروسیجر این زنجیره آمده. روی هر گره دابل‌کلیک کن تا کدش باز شود.";
-                    AppLog.Info("CallPath", "مسیر: " + string.Join(" -> ", path.ToArray()));
-                    SetStatus("مسیر فراخوانی پیدا شد: " + string.Join(" ← ", path.ToArray()));
+                    txtTraceDetail.Text = Lang.T("مسیر فراخوانی پیدا شد:\r\n") +
+                        string.Join(Lang.T("\r\n  ← EXEC می‌کند\r\n"), path.ToArray()) +
+                        Lang.T("\r\n\r\nیعنی خطا از عمیق‌ترین پروسیجر این زنجیره آمده. روی هر گره دابل‌کلیک کن تا کدش باز شود.");
+                    AppLog.Info("CallPath", Lang.T("مسیر: ") + string.Join(" -> ", path.ToArray()));
+                    SetStatus(Lang.T("مسیر فراخوانی پیدا شد: ") + string.Join(" ← ", path.ToArray()));
                 }
                 else
                 {
-                    TreeNode n = new TreeNode("مسیر مستقیمی از " + root + " تا " + target + " در کدها پیدا نشد");
+                    TreeNode n = new TreeNode(Lang.T("مسیر مستقیمی از ") + root + Lang.T(" تا ") + target + Lang.T(" در کدها پیدا نشد"));
                     n.ForeColor = Color.FromArgb(185, 28, 28);
                     treeTrace.Nodes.Add(n);
                     txtTraceDetail.Text =
-                        "در کد پروسیجرها زنجیره EXEC مستقیمی از «" + root + "» تا «" + target + "» پیدا نشد.\r\n\r\n" +
-                        "علت‌های معمول:\r\n" +
-                        "• فراخوانی با SQL داینامیک (sp_executesql) انجام می‌شود؛\r\n" +
-                        "• پروسیجر خطا از داخل تریگر صدا زده می‌شود؛\r\n" +
-                        "• نام پروسیجر با متغیر ساخته می‌شود.\r\n\r\n" +
-                        "در این حالت «ردیابی زنده» و مخصوصاً «Extended Events» مسیر واقعی اجرا را نشان می‌دهند؛ " +
-                        "گزینه Extended Events را روشن کن و دوباره اجرا کن.";
-                    AppLog.Warn("CallPath", "مسیر مستقیمی از " + root + " تا " + target + " پیدا نشد.");
-                    SetStatus("مسیر مستقیم پیدا نشد؛ توضیح در تب ردیابی است.");
+                        Lang.T("در کد پروسیجرها زنجیره EXEC مستقیمی از «") + root + Lang.T("» تا «") + target + Lang.T("» پیدا نشد.\r\n\r\n") +
+                        Lang.T("علت‌های معمول:\r\n") +
+                        Lang.T("• فراخوانی با SQL داینامیک (sp_executesql) انجام می‌شود؛\r\n") +
+                        Lang.T("• پروسیجر خطا از داخل تریگر صدا زده می‌شود؛\r\n") +
+                        Lang.T("• نام پروسیجر با متغیر ساخته می‌شود.\r\n\r\n") +
+                        Lang.T("در این حالت «ردیابی زنده» و مخصوصاً «Extended Events» مسیر واقعی اجرا را نشان می‌دهند؛ ") +
+                        Lang.T("گزینه Extended Events را روشن کن و دوباره اجرا کن.");
+                    AppLog.Warn("CallPath", Lang.T("مسیر مستقیمی از ") + root + Lang.T(" تا ") + target + Lang.T(" پیدا نشد."));
+                    SetStatus(Lang.T("مسیر مستقیم پیدا نشد؛ توضیح در تب ردیابی است."));
                 }
                 treeTrace.EndUpdate();
             }
             catch (Exception ex)
             {
-                AppLog.Error("CallPath", "پیدا کردن مسیر فراخوانی نشد: " + DescribeException(ex));
-                MessageBox.Show("پیدا کردن مسیر نشد:\r\n" + DescribeException(ex), "خطا",
+                AppLog.Error("CallPath", Lang.T("پیدا کردن مسیر فراخوانی نشد: ") + DescribeException(ex));
+                MessageBox.Show(Lang.T("پیدا کردن مسیر نشد:\r\n") + DescribeException(ex), Lang.T("خطا"),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { btnCallPath.Enabled = true; }
@@ -1957,7 +1957,7 @@ namespace SqlProcDebugger
             }
             catch (Exception ex)
             {
-                AppLog.Warn("Tables", "پیدا کردن اسم کامل " + proc + " نشد: " + ex.Message);
+                AppLog.Warn("Tables", Lang.T("پیدا کردن اسم کامل ") + proc + Lang.T(" نشد: ") + ex.Message);
             }
             return norm;
         }
@@ -1967,7 +1967,7 @@ namespace SqlProcDebugger
             string root = (txtTablesProc.Text ?? "").Trim();
             if (root.Length == 0)
             {
-                MessageBox.Show("نام پروسیجر را وارد کن.", "جدول‌های پروسیجر",
+                MessageBox.Show(Lang.T("نام پروسیجر را وارد کن."), Lang.T("جدول‌های پروسیجر"),
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 txtTablesProc.Focus();
                 return;
@@ -1975,23 +1975,23 @@ namespace SqlProcDebugger
             ConnSettings s = ReadSettingsFromUi();
             int maxDepth = (int)numTablesDepth.Value;
             btnFindTables.Enabled = false;
-            SetStatus("در حال پیدا کردن جدول‌های " + root + " و زیرپروسیجرهایش...");
-            AppLog.Info("Tables", "شروع پیدا کردن جدول‌ها: " + root + " | عمق=" + maxDepth);
+            SetStatus(Lang.T("در حال پیدا کردن جدول‌های ") + root + Lang.T(" و زیرپروسیجرهایش..."));
+            AppLog.Info("Tables", Lang.T("شروع پیدا کردن جدول‌ها: ") + root + Lang.T(" | عمق=") + maxDepth);
             try
             {
                 TablesResult result = await Task.Run(delegate { return CollectTables(s, root, maxDepth); });
                 _lastTables = result;
                 ShowTablesResult(result);
-                AppLog.Info("Tables", "تمام شد: " + result.Order.Count + " پروسیجر بررسی شد، " +
-                            result.Aggs.Count + " جدول/ویوی یکتا پیدا شد.");
-                SetStatus(result.Aggs.Count + " جدول یکتا در " + result.Order.Count +
-                          " پروسیجر پیدا شد.");
+                AppLog.Info("Tables", Lang.T("تمام شد: ") + result.Order.Count + Lang.T(" پروسیجر بررسی شد، ") +
+                            result.Aggs.Count + Lang.T(" جدول/ویوی یکتا پیدا شد."));
+                SetStatus(result.Aggs.Count + Lang.T(" جدول یکتا در ") + result.Order.Count +
+                          Lang.T(" پروسیجر پیدا شد."));
             }
             catch (Exception ex)
             {
-                AppLog.Error("Tables", "پیدا کردن جدول‌ها نشد: " + DescribeException(ex));
-                MessageBox.Show("پیدا کردن جدول‌ها نشد:\r\n" + DescribeException(ex),
-                    "خطا", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                AppLog.Error("Tables", Lang.T("پیدا کردن جدول‌ها نشد: ") + DescribeException(ex));
+                MessageBox.Show(Lang.T("پیدا کردن جدول‌ها نشد:\r\n") + DescribeException(ex),
+                    Lang.T("خطا"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             finally { btnFindTables.Enabled = true; }
         }
@@ -2023,7 +2023,7 @@ namespace SqlProcDebugger
 
                 string code = null;
                 try { code = FetchDefinition(s, proc); }
-                catch (Exception ex) { AppLog.Warn("Tables", "کد " + proc + " خوانده نشد: " + ex.Message); }
+                catch (Exception ex) { AppLog.Warn("Tables", Lang.T("کد ") + proc + Lang.T(" خوانده نشد: ") + ex.Message); }
 
                 Dictionary<string, TableAgg> myTables =
                     new Dictionary<string, TableAgg>(StringComparer.OrdinalIgnoreCase);
@@ -2056,7 +2056,7 @@ namespace SqlProcDebugger
                                     {
                                         TableAgg ta = new TableAgg();
                                         ta.Name = full;
-                                        ta.Type = type == "U" ? "جدول" : type == "V" ? "ویو" : "سینونیم";
+                                        ta.Type = type == "U" ? Lang.T("جدول") : type == "V" ? Lang.T("ویو") : Lang.T("سینونیم");
                                         myTables[full] = ta;
                                     }
                                 }
@@ -2075,7 +2075,7 @@ namespace SqlProcDebugger
                 }
                 catch (Exception ex)
                 {
-                    AppLog.Warn("Tables", "وابستگی‌های رسمی " + proc + " خوانده نشد؛ فقط از روی کد ادامه می‌دهم: " + ex.Message);
+                    AppLog.Warn("Tables", Lang.T("وابستگی‌های رسمی ") + proc + Lang.T(" خوانده نشد؛ فقط از روی کد ادامه می‌دهم: ") + ex.Message);
                 }
 
                 // ۲) از روی متن کد: عملیات هر جدول + جدول‌های موقت + فراخوانی‌ها
@@ -2096,7 +2096,7 @@ namespace SqlProcDebugger
                         {
                             ta = new TableAgg();
                             ta.Name = use.Name;
-                            ta.Type = use.Name.StartsWith("#") ? "جدول موقت" : "جدول (از کد)";
+                            ta.Type = use.Name.StartsWith("#") ? Lang.T("جدول موقت") : Lang.T("جدول (از کد)");
                             myTables[use.Name] = ta;
                         }
                         ta.Ops[use.Op] = true;
@@ -2132,8 +2132,8 @@ namespace SqlProcDebugger
                     if (!agg.Procs.Contains(proc)) agg.Procs.Add(proc);
                 }
 
-                AppLog.Write("DEBUG", "Tables", proc + " (عمق " + depth + "): " +
-                    info.Tables.Count + " جدول، " + info.Children.Count + " زیرپروسیجر", null);
+                AppLog.Write("DEBUG", "Tables", proc + Lang.T(" (عمق ") + depth + "): " +
+                    info.Tables.Count + Lang.T(" جدول، ") + info.Children.Count + Lang.T(" زیرپروسیجر"), null);
 
                 if (depth < maxDepth)
                 {
@@ -2150,7 +2150,7 @@ namespace SqlProcDebugger
                 }
             }
             if (index < queue.Count)
-                AppLog.Warn("Tables", "به سقف ۳۰۰ پروسیجر رسیدیم؛ بقیه بررسی نشدند.");
+                AppLog.Warn("Tables", Lang.T("به سقف ۳۰۰ پروسیجر رسیدیم؛ بقیه بررسی نشدند."));
             result.Aggs = new List<TableAgg>(aggByName.Values);
             result.Aggs.Sort(delegate(TableAgg a, TableAgg b)
             { return string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase); });
@@ -2176,19 +2176,19 @@ namespace SqlProcDebugger
                 gridTables.Rows.Add(agg.Name, agg.Type, agg.OpsText(),
                     string.Join(", ", agg.Procs.ToArray()));
             lblTablesInfo.Text = result.Root + " — " + result.Order.Count +
-                " پروسیجر بررسی شد، " + result.Aggs.Count +
-                " جدول/ویوی یکتا پیدا شد. سمت راست لیست کامل بدون تکرار است.";
+                Lang.T(" پروسیجر بررسی شد، ") + result.Aggs.Count +
+                Lang.T(" جدول/ویوی یکتا پیدا شد. سمت راست لیست کامل بدون تکرار است.");
         }
 
         private TreeNode BuildTablesNode(ProcTablesInfo info, TablesResult result,
             Dictionary<string, bool> expanded)
         {
-            TreeNode node = new TreeNode("▶ " + info.Proc + "  (" + info.Tables.Count + " جدول)");
+            TreeNode node = new TreeNode("▶ " + info.Proc + "  (" + info.Tables.Count + Lang.T(" جدول)"));
             foreach (TableAgg ta in info.Tables)
             {
                 TreeNode tn = new TreeNode("▦ " + ta.Name +
                     (ta.Ops.Count > 0 ? "  [" + ta.OpsText() + "]" : "") +
-                    (ta.Type != "جدول" ? "  (" + ta.Type + ")" : ""));
+                    (ta.Type != Lang.T("جدول") ? "  (" + ta.Type + ")" : ""));
                 tn.ForeColor = Color.FromArgb(22, 101, 52);
                 node.Nodes.Add(tn);
             }
@@ -2203,7 +2203,7 @@ namespace SqlProcDebugger
                     {
                         if (expanded.ContainsKey(LastPart(child)))
                         {
-                            TreeNode cn = new TreeNode("▶ " + childInfo.Proc + "  (قبلاً باز شده)");
+                            TreeNode cn = new TreeNode("▶ " + childInfo.Proc + Lang.T("  (قبلاً باز شده)"));
                             cn.ForeColor = Color.FromArgb(107, 114, 128);
                             node.Nodes.Add(cn);
                         }
@@ -2214,7 +2214,7 @@ namespace SqlProcDebugger
                     }
                     else
                     {
-                        TreeNode cn = new TreeNode("▶ " + child + "  (بررسی نشد؛ عمق یا سقف)");
+                        TreeNode cn = new TreeNode("▶ " + child + Lang.T("  (بررسی نشد؛ عمق یا سقف)"));
                         cn.ForeColor = Color.FromArgb(107, 114, 128);
                         node.Nodes.Add(cn);
                     }
@@ -2226,36 +2226,36 @@ namespace SqlProcDebugger
         private void CopyTablesClicked()
         {
             if (_lastTables == null || _lastTables.Aggs.Count == 0)
-            { MessageBox.Show("اول جدول‌ها را پیدا کن."); return; }
+            { MessageBox.Show(Lang.T("اول جدول‌ها را پیدا کن.")); return; }
             List<string> names = new List<string>();
             foreach (TableAgg agg in _lastTables.Aggs) names.Add(agg.Name);
             Clipboard.SetText(string.Join(Environment.NewLine, names.ToArray()));
-            SetStatus(names.Count + " اسم جدول کپی شد.");
+            SetStatus(names.Count + Lang.T(" اسم جدول کپی شد."));
         }
 
         private void SaveTablesClicked()
         {
             if (_lastTables == null)
-            { MessageBox.Show("اول جدول‌ها را پیدا کن."); return; }
+            { MessageBox.Show(Lang.T("اول جدول‌ها را پیدا کن.")); return; }
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine("جدول‌های پروسیجر " + _lastTables.Root);
-            sb.AppendLine("تاریخ: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-            sb.AppendLine(_lastTables.Order.Count + " پروسیجر بررسی شد، " +
-                          _lastTables.Aggs.Count + " جدول/ویوی یکتا.");
+            sb.AppendLine(Lang.T("جدول‌های پروسیجر ") + _lastTables.Root);
+            sb.AppendLine(Lang.T("تاریخ: ") + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.AppendLine(_lastTables.Order.Count + Lang.T(" پروسیجر بررسی شد، ") +
+                          _lastTables.Aggs.Count + Lang.T(" جدول/ویوی یکتا."));
             sb.AppendLine();
-            sb.AppendLine("=== لیست کامل جدول‌ها (بدون تکرار) ===");
+            sb.AppendLine(Lang.T("=== لیست کامل جدول‌ها (بدون تکرار) ==="));
             foreach (TableAgg agg in _lastTables.Aggs)
                 sb.AppendLine(agg.Name + " | " + agg.Type + " | " + agg.OpsText() +
-                              " | در: " + string.Join(", ", agg.Procs.ToArray()));
+                              Lang.T(" | در: ") + string.Join(", ", agg.Procs.ToArray()));
             sb.AppendLine();
-            sb.AppendLine("=== به تفکیک پروسیجر ===");
+            sb.AppendLine(Lang.T("=== به تفکیک پروسیجر ==="));
             foreach (ProcTablesInfo info in _lastTables.Order)
             {
-                sb.AppendLine(info.Proc + " (عمق " + info.Depth + ")");
+                sb.AppendLine(info.Proc + Lang.T(" (عمق ") + info.Depth + ")");
                 foreach (TableAgg ta in info.Tables)
                     sb.AppendLine("    " + ta.Name + " [" + ta.OpsText() + "]");
                 foreach (string child in info.Children)
-                    sb.AppendLine("    -> زیرپروسیجر: " + child);
+                    sb.AppendLine(Lang.T("    -> زیرپروسیجر: ") + child);
             }
             try
             {
@@ -2266,14 +2266,14 @@ namespace SqlProcDebugger
                     DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".txt");
                 File.WriteAllText(file, sb.ToString(), new UTF8Encoding(true));
                 Clipboard.SetText(sb.ToString());
-                AppLog.Info("Tables", "گزارش جدول‌ها ذخیره شد: " + file);
-                MessageBox.Show("گزارش جدول‌ها ذخیره و کپی شد:\r\n" + file,
-                    "جدول‌های پروسیجر", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                AppLog.Info("Tables", Lang.T("گزارش جدول‌ها ذخیره شد: ") + file);
+                MessageBox.Show(Lang.T("گزارش جدول‌ها ذخیره و کپی شد:\r\n") + file,
+                    Lang.T("جدول‌های پروسیجر"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                AppLog.Error("Tables", "ذخیره گزارش جدول‌ها نشد: " + ex.Message);
-                MessageBox.Show("ذخیره گزارش نشد:\r\n" + ex.Message, "خطا",
+                AppLog.Error("Tables", Lang.T("ذخیره گزارش جدول‌ها نشد: ") + ex.Message);
+                MessageBox.Show(Lang.T("ذخیره گزارش نشد:\r\n") + ex.Message, Lang.T("خطا"),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
@@ -2282,28 +2282,28 @@ namespace SqlProcDebugger
         private async void SaveReportClicked()
         {
             if (_lastRun == null)
-            { MessageBox.Show("هنوز اجرایی انجام نشده."); return; }
+            { MessageBox.Show(Lang.T("هنوز اجرایی انجام نشده.")); return; }
             ConnSettings s = ReadSettingsFromUi();
             StringBuilder sb = new StringBuilder();
-            sb.AppendLine("گزارش دیباگ پروسیجر — SqlProcDebugger");
-            sb.AppendLine("تاریخ: " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
-            sb.AppendLine("اتصال: " + s.Describe() + "  (پسورد در گزارش نیست)");
-            sb.AppendLine("پروسیجر اصلی: " + _lastRootProc);
-            sb.AppendLine("دستور اجرا شده:");
+            sb.AppendLine(Lang.T("گزارش دیباگ پروسیجر — SqlProcDebugger"));
+            sb.AppendLine(Lang.T("تاریخ: ") + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            sb.AppendLine(Lang.T("اتصال: ") + s.Describe() + Lang.T("  (پسورد در گزارش نیست)"));
+            sb.AppendLine(Lang.T("پروسیجر اصلی: ") + _lastRootProc);
+            sb.AppendLine(Lang.T("دستور اجرا شده:"));
             sb.AppendLine(_lastSqlText);
             ReadParamsFromGrid();
             if (_params.Count > 0)
             {
-                sb.AppendLine("پارامترها:");
+                sb.AppendLine(Lang.T("پارامترها:"));
                 foreach (ProcParam p in _params)
                     sb.AppendLine("  " + p.Name + " " + p.TypeName + " = " +
-                        (p.IsOutput ? "(OUTPUT)" : p.UseDefault ? "(پیش‌فرض)" :
+                        (p.IsOutput ? "(OUTPUT)" : p.UseDefault ? Lang.T("(پیش‌فرض)") :
                          p.IsNull ? "NULL" : MaskIfSensitive(p.Name, p.ValueText)));
             }
-            sb.AppendLine("مدت اجرا: " + _lastRun.DurationMs + " میلی‌ثانیه | SPID: " + _lastRun.Spid +
-                          " | ردیف‌های تحت تأثیر: " + _lastRun.RecordsAffected);
+            sb.AppendLine(Lang.T("مدت اجرا: ") + _lastRun.DurationMs + Lang.T(" میلی‌ثانیه | SPID: ") + _lastRun.Spid +
+                          Lang.T(" | ردیف‌های تحت تأثیر: ") + _lastRun.RecordsAffected);
             sb.AppendLine();
-            sb.AppendLine("=== خطاها (" + _lastRun.Errors.Count + ") ===");
+            sb.AppendLine(Lang.T("=== خطاها (") + _lastRun.Errors.Count + ") ===");
             foreach (SqlErrorInfo e in _lastRun.Errors)
             {
                 sb.AppendLine(e.Describe());
@@ -2312,7 +2312,7 @@ namespace SqlProcDebugger
             if (_lastRun.Prints.Count > 0)
             {
                 sb.AppendLine();
-                sb.AppendLine("=== PRINTها ===");
+                sb.AppendLine(Lang.T("=== PRINTها ==="));
                 foreach (string p in _lastRun.Prints) sb.AppendLine(p);
             }
             List<string> live;
@@ -2320,7 +2320,7 @@ namespace SqlProcDebugger
             if (live.Count > 0)
             {
                 sb.AppendLine();
-                sb.AppendLine("=== ردیابی زنده حین اجرا ===");
+                sb.AppendLine(Lang.T("=== ردیابی زنده حین اجرا ==="));
                 foreach (string t in live) sb.AppendLine(t);
             }
             if (_mainError != null && !string.IsNullOrEmpty(_mainError.Procedure))
@@ -2334,7 +2334,7 @@ namespace SqlProcDebugger
                     {
                         string[] lines = Regex.Split(code.Replace("\r\n", "\n"), "\n");
                         sb.AppendLine();
-                        sb.AppendLine("=== کد اطراف خط خطا (" + proc + " خط " + line + ") ===");
+                        sb.AppendLine(Lang.T("=== کد اطراف خط خطا (") + proc + Lang.T(" خط ") + line + ") ===");
                         int from = Math.Max(1, line - 15);
                         int to = Math.Min(lines.Length, line + 15);
                         for (int i = from; i <= to; i++)
@@ -2343,7 +2343,7 @@ namespace SqlProcDebugger
                 }
                 catch (Exception ex)
                 {
-                    sb.AppendLine("(خواندن کد اطراف خطا نشد: " + ex.Message + ")");
+                    sb.AppendLine(Lang.T("(خواندن کد اطراف خطا نشد: ") + ex.Message + ")");
                 }
             }
 
@@ -2354,15 +2354,15 @@ namespace SqlProcDebugger
                 string file = Path.Combine(dir, "report-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".txt");
                 File.WriteAllText(file, sb.ToString(), new UTF8Encoding(true));
                 Clipboard.SetText(sb.ToString());
-                AppLog.Info("Report", "گزارش ذخیره شد: " + file);
-                SetStatus("گزارش ذخیره و کپی شد: " + file);
-                MessageBox.Show("گزارش کامل ذخیره شد و در کلیپ‌بورد هم کپی شد:\r\n" + file,
-                    "گزارش خطا", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                AppLog.Info("Report", Lang.T("گزارش ذخیره شد: ") + file);
+                SetStatus(Lang.T("گزارش ذخیره و کپی شد: ") + file);
+                MessageBox.Show(Lang.T("گزارش کامل ذخیره شد و در کلیپ‌بورد هم کپی شد:\r\n") + file,
+                    Lang.T("گزارش خطا"), MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
             catch (Exception ex)
             {
-                AppLog.Error("Report", "ذخیره گزارش نشد: " + ex.Message);
-                MessageBox.Show("ذخیره گزارش نشد:\r\n" + ex.Message, "خطا",
+                AppLog.Error("Report", Lang.T("ذخیره گزارش نشد: ") + ex.Message);
+                MessageBox.Show(Lang.T("ذخیره گزارش نشد:\r\n") + ex.Message, Lang.T("خطا"),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }

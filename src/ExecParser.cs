@@ -31,13 +31,13 @@ namespace SqlProcDebugger
         public static ParsedExec Parse(string sql)
         {
             if (string.IsNullOrWhiteSpace(sql))
-                throw new FormatException("کد EXEC خالی است.");
+                throw new FormatException(Lang.T("کد EXEC خالی است."));
             string clean = StripComments(sql);
             int execPos = FindKeyword(clean, "EXEC", 0);
             int executePos = FindKeyword(clean, "EXECUTE", 0);
             if (execPos < 0 || (executePos >= 0 && executePos < execPos)) execPos = executePos;
             if (execPos < 0)
-                throw new FormatException("دستور EXEC در متن پیدا نشد. مثال:\r\nEXEC dbo.MyProc @Id = 123, @Name = N'...'");
+                throw new FormatException(Lang.T("دستور EXEC در متن پیدا نشد. مثال:\r\nEXEC dbo.MyProc @Id = 123, @Name = N'...'"));
 
             Dictionary<string, string> vars = ParseDeclares(clean.Substring(0, execPos));
 
@@ -63,12 +63,12 @@ namespace SqlProcDebugger
 
             if (i < clean.Length && (clean[i] == '(' || clean[i] == '@'))
                 throw new FormatException(
-                    "این EXEC داینامیک است (EXEC با رشته/متغیر) و پارامترهایش قابل خواندن نیست؛ " +
-                    "با دکمه «دیباگ همین EXEC» مستقیم اجراش کن تا خطا و ردیابی‌اش گرفته شود.");
+                    Lang.T("این EXEC داینامیک است (EXEC با رشته/متغیر) و پارامترهایش قابل خواندن نیست؛ ") +
+                    Lang.T("با دکمه «دیباگ همین EXEC» مستقیم اجراش کن تا خطا و ردیابی‌اش گرفته شود."));
 
             string proc = ReadProcName(clean, ref i);
             if (proc.Length == 0)
-                throw new FormatException("نام پروسیجر بعد از EXEC خوانده نشد.");
+                throw new FormatException(Lang.T("نام پروسیجر بعد از EXEC خوانده نشد."));
 
             string rest = clean.Substring(i);
             int semi = FindTopLevel(rest, ';');
